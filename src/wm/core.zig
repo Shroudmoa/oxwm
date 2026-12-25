@@ -171,10 +171,10 @@ pub fn focus(target_client: ?*Client, wm: *WindowManager) void {
     const selmon = wm.selected_monitor orelse return;
 
     var focus_client = target_client;
-    if (focus_client == null or !client_mod.isVisible(focus_client.?)) {
+    if (focus_client == null or !client_mod.isVisible(focus_client.?) or focus_client.?.never_focus) {
         focus_client = selmon.stack;
         while (focus_client) |iter| {
-            if (client_mod.isVisible(iter)) break;
+            if (client_mod.isVisible(iter) and !iter.never_focus) break;
             focus_client = iter.stack_next;
         }
     }
@@ -399,12 +399,13 @@ pub fn setFullscreen(client: *Client, fullscreen: bool, wm: *WindowManager) void
 pub fn focusTopClient(monitor: *Monitor, wm: *WindowManager) void {
     var visible_client = monitor.stack;
     while (visible_client) |client| {
-        if (client_mod.isVisible(client)) {
+        if (client_mod.isVisible(client) and !client.never_focus) {
             focus(client, wm);
             return;
         }
         visible_client = client.stack_next;
     }
+    unfocusClient(monitor.sel, false, wm);
     monitor.sel = null;
     _ = xlib.XSetInputFocus(wm.display.handle, wm.display.root, xlib.RevertToPointerRoot, xlib.CurrentTime);
 }

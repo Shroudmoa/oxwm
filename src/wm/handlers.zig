@@ -387,7 +387,7 @@ fn handleEnterNotify(event: *xlib.XCrossingEvent, wm: *WindowManager) void {
 fn handleFocusIn(event: *xlib.XFocusChangeEvent, wm: *WindowManager) void {
     const selmon = wm.selected_monitor orelse return;
     const selected = selmon.sel orelse return;
-    if (event.window != selected.window) {
+    if (event.window != selected.window and !selected.never_focus) {
         core.setFocus(selected, wm);
     }
 }
