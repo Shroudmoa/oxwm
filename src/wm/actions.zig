@@ -470,6 +470,12 @@ pub fn sendmon(direction: i32, wm: *WindowManager) void {
     core.arrange(source_monitor, wm);
     core.arrange(target, wm);
 
+    // Follow the moved window to the target monitor so input focus and the
+    // focused border agree instead of staying on the source monitor.
+    core.unfocusClient(source_monitor.sel, false, wm);
+    wm.selected_monitor = target;
+    core.focus(client, wm);
+
     std.debug.print("sendmon: window=0x{x} to monitor {d}\n", .{ client.window, target.num });
 }
 
